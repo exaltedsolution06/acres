@@ -57,7 +57,7 @@ class RequirementController extends Controller
             'city_id' => ['required', Rule::exists('locations', 'id')->where('type', 'city')->where('is_active', true)],
             'locality_id' => ['nullable', Rule::exists('locations', 'id')->where('type', 'locality')->where('parent_id', $request->input('city_id'))],
             'budget_min' => ['nullable', 'integer', 'min:0'],
-            'budget_max' => ['nullable', 'integer', 'min:1', 'gte:budget_min'],
+            'budget_max' => array_filter(['nullable', 'integer', 'min:1', $request->filled('budget_min') ? 'gte:budget_min' : null]),
             'bhk' => ['nullable', 'integer', 'between:1,10'],
             'furnishing' => ['nullable', Rule::in(array_keys(config('property.furnishing')))],
         ]);
@@ -89,6 +89,10 @@ class RequirementController extends Controller
 
         abort_unless($isOwner || ($isPoster && $requirement->isOpen()), 403);
 
+        if (! $isOwner) {
+            $this->permissions->assert($user, 'requirement_posting', $this->posterRole($user)); // same gate as the browse page
+        }
+
         $requirement->load(['city', 'locality', 'category', 'user']);
 
         return view('requirements.show', [
@@ -110,9 +114,7 @@ class RequirementController extends Controller
         $user = $request->user();
         abort_unless($user->roles()->whereIn('slug', ['owner', 'broker'])->exists(), 403, 'Only owners and brokers can browse requirements.');
 
-        $role = $user->roles()->whereIn('slug', ['owner', 'broker'])->where('roles.id', $user->active_role_id)->value('slug')
-            ?? $user->roles()->whereIn('slug', ['owner', 'broker'])->value('slug');
-        $this->permissions->assert($user, 'requirement_posting', $role);
+        $this->permissions->assert($user, 'requirement_posting', $this->posterRole($user));
 
         return view('requirements.browse', [
             'requirements' => Requirement::open()->where('user_id', '!=', $user->id)->with(['city', 'locality', 'category', 'user'])
@@ -121,6 +123,13 @@ class RequirementController extends Controller
                 ->latest('id')->paginate(15)->withQueryString(),
             'cities' => Location::active()->ofType('city')->orderBy('name')->get(),
         ]);
+    }
+
+    /** The owner or broker role the person is acting as (active role first). */
+    private function posterRole(\App\Models\User $user): string
+    {
+        return $user->roles()->whereIn('slug', ['owner', 'broker'])->where('roles.id', $user->active_role_id)->value('slug')
+            ?? $user->roles()->whereIn('slug', ['owner', 'broker'])->value('slug');
     }
 
     public function respond(Request $request, Requirement $requirement)

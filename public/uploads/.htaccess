@@ -1,5 +1,8 @@
-# Uploaded files must never execute
+# Uploaded files must never execute, be sniffed as another type, or be listed
 <FilesMatch "\.(php|phtml|phar|pl|py|cgi|sh)$">
   Require all denied
 </FilesMatch>
-Options -ExecCGI
+Options -ExecCGI -Indexes
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+</IfModule>

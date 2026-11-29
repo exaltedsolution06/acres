@@ -118,7 +118,8 @@ class SubscriptionEngineTest extends TestCase
         $this->assertSame(0, $usage->usedToday($user, 'daily_interest'));
         $this->assertTrue($usage->consume($user, 'daily_interest'));
         $this->assertDatabaseHas('usage_logs', ['user_id' => $user->id, 'action' => 'reset']);
-        $this->assertSame(2, \App\Models\UsageLog::where('user_id', $user->id)->where('action', 'consume')->count());
+        // two uses before the reset plus the one after it: history is kept
+        $this->assertSame(3, \App\Models\UsageLog::where('user_id', $user->id)->where('action', 'consume')->count());
     }
 
     public function test_unique_property_views_do_not_consume_twice_on_same_day(): void

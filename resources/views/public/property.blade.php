@@ -1,5 +1,6 @@
 @extends('layouts.app')
 @section('title', $seo['title'])
+@section('indexable', '1')
 @push('head')@include('partials.seo', ['seo' => $seo, 'crumbs' => $crumbs, 'jsonLd' => $gone ? null : $jsonLd])@endpush
 @section('content')
 @include('partials.breadcrumbs', ['crumbs' => $crumbs])
@@ -16,8 +17,8 @@
 
 <div class="row g-4">
     <div class="col-lg-8">
-        <h1 class="h4">{{ $property->title }}</h1>
-        <div class="text-muted mb-3">{{ $property->typeLabel() }} · {{ $property->locality->name }}, {{ $property->city->name }}@if($property->pin_code) - {{ $property->pin_code }}@endif</div>
+        <h1 class="h3">{{ $property->title }}</h1>
+        <div class="text-muted mb-3"><i class="bi bi-geo-alt-fill me-1" style="color:var(--pn-orange-dark)"></i>{{ $property->typeLabel() }} · {{ $property->locality->name }}, {{ $property->city->name }}@if($property->pin_code) - {{ $property->pin_code }}@endif</div>
 
         @unless($gone || $limitReached)
             @include('partials.trust-badges', ['badges' => $propertyBadges])
@@ -53,6 +54,30 @@
 
             <div class="card shadow-sm mb-3"><div class="card-body"><h2 class="h6">Description</h2><p class="mb-0" style="white-space:pre-line">{{ $property->description }}</p></div></div>
 
+
+
+            @if($property->approxLatitude() !== null)
+                @include('partials.map-assets')
+                <div class="card shadow-sm mb-3"><div class="card-body">
+                    <h2 class="h6">Location</h2>
+                    <div id="propertyMap" style="height:300px" class="rounded border" role="img" aria-label="Map showing the approximate area of the property"></div>
+                    <div class="form-text">Approximate area only. The exact address is shared by the poster.</div>
+                </div></div>
+                @push('scripts')<script>document.addEventListener('DOMContentLoaded', function () { pnMap('propertyMap', [{ lat: {{ $property->approxLatitude() }}, lng: {{ $property->approxLongitude() }}, approx: true }]); });</script>@endpush
+            @endif
+            @if($priceHistory->count() > 1)
+                @php $first = $priceHistory->first()->price; $last = $priceHistory->last()->price; $delta = $last - $first; @endphp
+                <div class="card shadow-sm mb-3"><div class="card-body">
+                    <h2 class="h6">Price history
+                        <span class="badge {{ $delta < 0 ? 'text-bg-success' : 'text-bg-warning' }} ms-1">{{ $delta < 0 ? 'Reduced' : 'Increased' }} {{ number_format(abs($delta) / max($first, 1) * 100, 1) }}%</span>
+                    </h2>
+                    <ul class="list-unstyled small mb-0">
+                    @foreach($priceHistory->reverse() as $h)
+                        <li class="d-flex justify-content-between border-bottom py-1"><span class="text-muted">{{ $h->changed_at->timezone(config('marketplace.timezone'))->format('d M Y') }}</span><strong>{{ $property->purpose === 'sell' ? \App\Support\Money::inr($h->price) : '₹'.number_format($h->price).'/month' }}</strong></li>
+                    @endforeach
+                    </ul>
+                </div></div>
+            @endif
             @if($property->amenities->isNotEmpty())
                 <div class="card shadow-sm mb-3"><div class="card-body"><h2 class="h6">Amenities</h2>@foreach($property->amenities as $a)<span class="badge text-bg-light border me-1">{{ $a->name }}</span>@endforeach</div></div>
             @endif
@@ -61,7 +86,7 @@
 
     <div class="col-lg-4">
         <div class="card shadow-sm mb-3"><div class="card-body">
-            <div class="fs-3 fw-semibold">{{ $property->displayPrice() }}</div>
+            <div class="pn-price-big fs-2">{{ $property->displayPrice() }}</div>
             @if($property->purpose === 'sell' && $property->price_per_sqft)<div class="small text-muted">₹{{ number_format($property->price_per_sqft) }} per sq ft</div>@endif
             @if($property->security_deposit)<div class="small">Security deposit: ₹{{ number_format($property->security_deposit) }}</div>@endif
             @if($property->maintenance_charges)<div class="small">Maintenance: ₹{{ number_format($property->maintenance_charges) }}/month</div>@endif
@@ -72,15 +97,21 @@
                 <div class="small text-muted mb-2">Listed by {{ $property->user->name }} ({{ $property->posted_by }})</div>
                 @include('partials.trust-badges', ['badges' => $posterBadges])
                 @if($contact)
-                    <div class="alert alert-success mb-0"><div class="small">{{ $contact['masked'] ? 'Masked number' : 'Phone number' }}</div><div class="fs-5 fw-semibold">+91 {{ $contact['mobile'] }}</div></div>
+                    <div class="alert alert-success mb-0"><div class="small">{{ $contact['masked'] ? 'Masked number' : 'Phone number' }}</div><div class="fs-5 fw-semibold">+91 {{ $contact['mobile'] }}</div>
+                        @unless($contact['masked'])
+                            <a class="btn btn-sm btn-success mt-2" target="_blank" rel="noopener nofollow" href="https://wa.me/91{{ preg_replace('/\D/', '', $contact['mobile']) }}?text={{ rawurlencode('Hi, I saw your property "'.$property->title.'" on '.config('app.name').': '.route('property.show', $property->slug)) }}"><i class="bi bi-whatsapp me-1"></i>Chat on WhatsApp</a>
+                        @endunless
+                    </div>
                 @else
                     @auth
-                        <form method="POST" action="{{ route('property.contact', $property) }}">@csrf<button class="btn btn-primary w-100">View contact number</button></form>
+                        <form method="POST" action="{{ route('property.contact', $property) }}">@csrf<button class="btn btn-accent w-100"><i class="bi bi-telephone me-1"></i>View contact number</button></form>
                         <div class="form-text">What you can see depends on your plan. Your own contact details are shared only under the same rules.</div>
                     @else
-                        <a href="{{ route('login') }}" class="btn btn-primary w-100">Log in to view contact</a>
+                        <a href="{{ route('login') }}" class="btn btn-accent w-100"><i class="bi bi-telephone me-1"></i>Log in to view contact</a>
                     @endauth
                 @endif
+
+                <form method="POST" action="{{ route('compare.add', $property) }}" class="mt-2">@csrf<button class="btn btn-sm btn-outline-primary w-100"><i class="bi bi-columns-gap me-1"></i>Add to compare</button></form>
 
                 @auth
                     @unless($isOwner)
@@ -119,7 +150,7 @@
 </div>
 
 @if($similar->isNotEmpty())
-    <h2 class="h5 mt-4 mb-3">Similar properties</h2>
+    <h2 class="h4 mt-5 mb-3">Similar properties</h2>
     <div class="row g-3">@foreach($similar as $p)<div class="col-sm-6 col-lg-3">@include('partials.property-card', ['p' => $p])</div>@endforeach</div>
 @endif
 @endsection

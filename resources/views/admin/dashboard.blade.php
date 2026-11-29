@@ -1,16 +1,16 @@
 @extends('layouts.admin')
 @section('title', 'Dashboard')
 @section('content')
-<h1 class="h4 mb-3">Dashboard</h1>
+<h1 class="h3 mb-3">Dashboard</h1>
 <div class="row g-3 mb-4">
     @foreach([
         ['Total users', $totalUsers], ['Suspended', $suspended], ['Registrations today', $registrationsToday],
         ['Registrations (7 days)', $registrations7d], ['Verifications waiting', $pendingVerifications], ['Open reports', $openReports], ['Active subscriptions', $activeSubs], ['Expired subscriptions', $expiredSubs],
         ['Revenue (all time)', '₹'.number_format($revenueTotal, 2)], ['Revenue (this month)', '₹'.number_format($revenueMonth, 2)],
     ] as [$label, $value])
-        <div class="col-6 col-lg-3"><div class="card h-100 shadow-sm"><div class="card-body">
-            <div class="text-muted small">{{ $label }}</div><div class="fs-4 fw-semibold">{{ $value }}</div>
-        </div></div></div>
+        <div class="col-6 col-lg-3"><div class="pn-stat">
+            <div class="pn-stat-label">{{ $label }}</div><div class="pn-stat-value">{{ $value }}</div>
+        </div></div>
     @endforeach
 </div>
 <div class="row g-3">

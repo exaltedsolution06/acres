@@ -83,7 +83,7 @@ class PropertySearch
     /** Similar listings for the detail page: same city, purpose and category, comparable price. */
     public function similar(Property $property, int $limit = 4)
     {
-        return Property::query()->visible()->with(['category', 'city', 'locality', 'cover'])
+        return Property::query()->visible()->with(['category', 'city', 'locality', 'cover', 'user:id,status,owner_verified_until,broker_verified_until'])
             ->where('id', '!=', $property->id)
             ->where('purpose', $property->purpose)->where('city_id', $property->city_id)->where('category_id', $property->category_id)
             ->when($property->list_price, fn ($b, $price) => $b->whereBetween('list_price', [(int) ($price * 0.7), (int) ($price * 1.3)]))

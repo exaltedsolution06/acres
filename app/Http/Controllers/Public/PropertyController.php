@@ -88,6 +88,7 @@ class PropertyController extends Controller
             'gone' => $gone,
             'limitReached' => $limitReached,
             'similar' => $search->similar($property),
+            'priceHistory' => ($gone || $limitReached) ? collect() : $property->priceHistory()->get(),
             'seo' => $seo,
             'jsonLd' => $jsonLd,
             'crumbs' => [

@@ -13,7 +13,7 @@ class WriteRobots extends Command
     public function handle(): int
     {
         $url = rtrim((string) config('app.url'), '/');
-        $rules = "User-agent: *\nDisallow: /admin\nDisallow: /dashboard\nDisallow: /profile\nDisallow: /listings\nDisallow: /login\nDisallow: /register\nDisallow: /search\n\nSitemap: {$url}/sitemap.xml\n";
+        $rules = \App\Support\Seo::robotsTxt($url.'/sitemap.xml');
 
         file_put_contents(public_path('robots.txt'), $rules);
         $this->info('robots.txt written to '.public_path('robots.txt'));

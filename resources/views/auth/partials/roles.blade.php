@@ -1,10 +1,10 @@
 <div class="mb-3">
     <label class="form-label">I want to use this account as</label>
-    <div>
+    <div class="d-flex flex-wrap gap-2">
         @foreach($roles as $r)
-            <div class="form-check form-check-inline">
-                <input class="form-check-input" type="checkbox" name="roles[]" value="{{ $r }}" id="{{ $idPrefix }}-{{ $r }}" @checked(in_array($r, old('roles', [])))>
-                <label class="form-check-label" for="{{ $idPrefix }}-{{ $r }}">{{ ucfirst($r) }}</label>
+            <div>
+                <input class="btn-check" type="checkbox" name="roles[]" value="{{ $r }}" id="{{ $idPrefix }}-{{ $r }}" autocomplete="off" @checked(in_array($r, old('roles', [])))>
+                <label class="btn btn-outline-primary btn-sm rounded-pill px-3" for="{{ $idPrefix }}-{{ $r }}">{{ ucfirst($r) }}</label>
             </div>
         @endforeach
     </div>

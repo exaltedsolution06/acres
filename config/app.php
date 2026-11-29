@@ -13,7 +13,8 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'Laravel'),
+    // A leftover "Laravel" in .env must never become the public brand name.
+    'name' => (($n = env('APP_NAME')) && $n !== 'Laravel') ? $n : 'PropNexa',
 
     /*
     |--------------------------------------------------------------------------

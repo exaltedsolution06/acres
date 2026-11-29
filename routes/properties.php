@@ -2,7 +2,9 @@
 
 use App\Http\Controllers\Account\ListingController;
 use App\Http\Controllers\Public\HomeController;
+use App\Http\Controllers\Public\CompareController;
 use App\Http\Controllers\Public\PropertyController;
+use App\Http\Controllers\Public\RobotsController;
 use App\Http\Controllers\Public\SearchController;
 use App\Http\Controllers\Public\SitemapController;
 use App\Http\Middleware\EnsureAccountActive;
@@ -11,16 +13,21 @@ use Illuminate\Support\Facades\Route;
 $verbs = implode('|', array_keys(config('property.url_verbs')));
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('compare', [CompareController::class, 'show'])->name('compare.show');
+Route::post('compare/{property}', [CompareController::class, 'add'])->middleware('throttle:60,1')->name('compare.add');
+Route::delete('compare/{property}', [CompareController::class, 'remove'])->name('compare.remove');
+Route::delete('compare', [CompareController::class, 'clear'])->name('compare.clear');
+Route::get('robots.txt', RobotsController::class)->name('robots');
 Route::get('sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 Route::get('search', [SearchController::class, 'search'])->middleware('throttle:60,1')->name('search');
 
-Route::get('property/{slug}', [PropertyController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('property.show');
+Route::get('property/{slug}', [PropertyController::class, 'show'])->where('slug', '[a-z0-9-]+')->middleware('throttle:120,1')->name('property.show');
 
 // SEO landing pages: /buy-property-in-kolkata, /rent-property-in-salt-lake-kolkata, /buy-property-in-kolkata/apartment-flat
 Route::get('{verb}-property-in-{area}', [SearchController::class, 'landing'])
-    ->where(['verb' => $verbs, 'area' => '[a-z0-9-]+'])->name('landing');
+    ->where(['verb' => $verbs, 'area' => '[a-z0-9-]+'])->middleware('throttle:120,1')->name('landing');
 Route::get('{verb}-property-in-{area}/{category}', [SearchController::class, 'categoryLanding'])
-    ->where(['verb' => $verbs, 'area' => '[a-z0-9-]+', 'category' => '[a-z0-9-]+'])->name('landing.category');
+    ->where(['verb' => $verbs, 'area' => '[a-z0-9-]+', 'category' => '[a-z0-9-]+'])->middleware('throttle:120,1')->name('landing.category');
 
 Route::middleware(['auth', EnsureAccountActive::class])->group(function () {
     Route::post('property/{property}/contact', [PropertyController::class, 'contact'])->middleware('throttle:20,1')->name('property.contact');

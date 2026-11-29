@@ -2,6 +2,7 @@
 
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schedule;
 
 Artisan::command('inspire', function () {
@@ -9,6 +10,8 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 // cPanel needs only one cron entry: * * * * * php /path/artisan schedule:run
+// Proof that cron is running; shown on the admin System page and by marketplace:doctor.
+Schedule::call(fn () => Cache::put('scheduler.last_run', now()->toIso8601String(), 7200))->everyMinute()->name('scheduler-heartbeat');
 Schedule::command('marketplace:expire-subscriptions')->hourly();
 Schedule::command('marketplace:expire-listings')->hourly();
 Schedule::command('marketplace:send-search-alerts')->dailyAt('08:00')->timezone(config('marketplace.timezone'));

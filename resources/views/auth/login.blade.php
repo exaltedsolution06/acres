@@ -1,8 +1,11 @@
 @extends('layouts.app')
 @section('title', 'Log in')
 @section('content')
-<div class="mx-auto" style="max-width:480px">
-    <h1 class="h4 mb-3">Log in</h1>
+<div class="pn-auth">
+@include('auth.partials.side', ['headline' => 'Welcome back', 'text' => 'Pick up your searches, enquiries and listings where you left them.'])
+<div class="pn-auth-main">
+    <h1 class="h4 mb-1">Log in</h1>
+    <p class="text-muted mb-3">Use your mobile number or your email.</p>
     <ul class="nav nav-tabs mb-3" role="tablist">
         <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#otp" type="button">Mobile OTP</button></li>
         <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#pw" type="button">Email & password</button></li>
@@ -25,6 +28,7 @@
             </form>
         </div>
     </div>
-    <p class="text-center mt-3 small">New here? <a href="{{ route('register') }}">Create an account</a></p>
+    <p class="text-center mt-3 small mb-0">New here? <a href="{{ route('register') }}">Create an account</a></p>
+</div>
 </div>
 @endsection

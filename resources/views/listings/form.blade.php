@@ -67,6 +67,11 @@
             <div class="col-md-6"><label class="form-label">Full address (kept private)</label><input name="address" class="form-control" value="{{ $v('address') }}"></div>
             <div class="col-md-3"><label class="form-label">Latitude</label><input name="latitude" class="form-control" value="{{ $v('latitude') }}"></div>
             <div class="col-md-3"><label class="form-label">Longitude</label><input name="longitude" class="form-control" value="{{ $v('longitude') }}"></div>
+            <div class="col-12">
+                @include('partials.map-assets')
+                <div class="form-text mb-2">Click the map to place the pin. Visitors only see an approximate area (about 1 km), never your exact pin or address.</div>
+                <div id="pickMap" style="height:280px" class="rounded border"></div>
+            </div>
         </div></div>
 
         <div class="card shadow-sm mb-3"><div class="card-header">Amenities</div><div class="card-body">
@@ -135,6 +140,17 @@
 @endif
 @endsection
 @push('scripts')
+<script>document.addEventListener('DOMContentLoaded', function () {
+    var lat = document.querySelector('[name=latitude]'), lng = document.querySelector('[name=longitude]');
+    var has = lat.value && lng.value;
+    var map = pnMap('pickMap', has ? [{ lat: parseFloat(lat.value), lng: parseFloat(lng.value) }] : []);
+    if (!map) { return; }
+    var pin = has ? L.marker([parseFloat(lat.value), parseFloat(lng.value)]).addTo(map) : null;
+    map.on('click', function (e) {
+        lat.value = e.latlng.lat.toFixed(6); lng.value = e.latlng.lng.toFixed(6);
+        if (pin) { pin.setLatLng(e.latlng); } else { pin = L.marker(e.latlng).addTo(map); }
+    });
+});</script>
 <script>
 (function () {
     var purpose = document.getElementById('purpose'), price = document.getElementById('price-box'), rent = document.getElementById('rent-box');

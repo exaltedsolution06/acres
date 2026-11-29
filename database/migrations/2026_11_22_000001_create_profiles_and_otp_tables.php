@@ -31,7 +31,7 @@ return new class extends Migration
             $t->string('purpose', 30); // register | login | verify_mobile
             $t->string('code_hash', 64);
             $t->unsignedTinyInteger('attempts')->default(0);
-            $t->timestamp('expires_at');
+            $t->dateTime('expires_at');
             $t->timestamp('consumed_at')->nullable();
             $t->string('ip', 45)->nullable();
             $t->timestamps();

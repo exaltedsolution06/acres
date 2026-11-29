@@ -109,10 +109,10 @@ class VerificationTest extends TestCase
     public function test_an_active_verification_can_be_renewed_only_near_expiry(): void
     {
         $owner = $this->marketUser(['owner']);
-        $owner->update(['owner_verified_until' => now()->addDays(200)]);
+        $owner->forceFill(['owner_verified_until' => now()->addDays(200)])->save();
         $this->submitOwner($owner)->assertSessionHasErrors('type');
 
-        $owner->update(['owner_verified_until' => now()->addDays(20)]);
+        $owner->forceFill(['owner_verified_until' => now()->addDays(20)])->save();
         $this->submitOwner($owner)->assertSessionHasNoErrors();
     }
 
@@ -140,7 +140,7 @@ class VerificationTest extends TestCase
     public function test_verified_filter_and_card_badges(): void
     {
         $verified = $this->marketUser(['owner']);
-        $verified->update(['owner_verified_until' => now()->addMonths(6)]);
+        $verified->forceFill(['owner_verified_until' => now()->addMonths(6)])->save();
         $a = $this->published(['user_id' => $verified->id, 'posted_by' => 'owner']);
         $b = $this->published();
         $c = $this->published(['user_id' => $verified->id, 'posted_by' => 'broker']); // verified as owner, but posted as broker
@@ -154,7 +154,7 @@ class VerificationTest extends TestCase
     public function test_the_verified_badge_stops_when_the_period_ends(): void
     {
         $owner = $this->marketUser(['owner']);
-        $owner->update(['owner_verified_until' => now()->subDay()]);
+        $owner->forceFill(['owner_verified_until' => now()->subDay()])->save();
         $property = $this->published(['user_id' => $owner->id, 'posted_by' => 'owner']);
 
         $this->assertFalse($property->fresh()->isVerified());
@@ -261,7 +261,7 @@ class VerificationTest extends TestCase
     public function test_maintenance_expires_lapsed_verifications_and_purges_old_documents(): void
     {
         $owner = $this->marketUser(['owner']);
-        $owner->update(['owner_verified_until' => now()->subDay()]);
+        $owner->forceFill(['owner_verified_until' => now()->subDay()])->save();
         $lapsed = VerificationRequest::create(['user_id' => $owner->id, 'type' => 'owner', 'status' => 'approved', 'reviewed_at' => now()->subYear(), 'expires_at' => now()->subDay()]);
 
         $makeDoc = function (VerificationRequest $r, string $name) {

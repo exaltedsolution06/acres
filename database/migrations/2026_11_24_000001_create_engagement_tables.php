@@ -41,7 +41,7 @@ return new class extends Migration
             $t->id();
             $t->foreignId('enquiry_id')->constrained()->cascadeOnDelete();
             $t->foreignId('requested_by')->constrained('users')->cascadeOnDelete();
-            $t->timestamp('scheduled_at');
+            $t->dateTime('scheduled_at');
             $t->string('status', 20)->default('requested'); // requested | confirmed | declined | completed | cancelled
             $t->string('note', 300)->nullable();
             $t->timestamps();
@@ -62,7 +62,7 @@ return new class extends Migration
             $t->string('title', 150);
             $t->text('description')->nullable();
             $t->string('status', 10)->default('active'); // active | closed | expired
-            $t->timestamp('expires_at');
+            $t->dateTime('expires_at');
             $t->timestamps();
             $t->index(['status', 'purpose', 'city_id']);
         });
@@ -98,7 +98,7 @@ return new class extends Migration
             $t->foreignId('user_id')->constrained()->cascadeOnDelete();
             $t->string('name', 100);
             $t->json('filters');
-            $t->timestamp('last_checked_at');
+            $t->dateTime('last_checked_at');
             $t->timestamps();
         });
 

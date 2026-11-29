@@ -6,12 +6,15 @@ use App\Http\Controllers\Controller;
 use App\Models\Amenity;
 use App\Models\Location;
 use App\Models\PropertyCategory;
+use App\Services\LandingContent;
+use App\Services\PermissionService;
 use App\Services\PropertySearch;
+use App\Support\Seo;
 use Illuminate\Http\Request;
 
 class SearchController extends Controller
 {
-    public function __construct(private PropertySearch $search)
+    public function __construct(private PropertySearch $search, private LandingContent $landingContent)
     {
     }
 
@@ -21,7 +24,7 @@ class SearchController extends Controller
         $filters = $request->only(PropertySearch::FILTER_KEYS);
 
         return $this->render($request, $filters, null, null, null, [
-            'title' => 'Search property | '.config('app.name'),
+            'title' => 'Search property',
             'description' => 'Search property listings.',
             'canonical' => route('search'),
             'robots' => 'noindex,follow',
@@ -73,15 +76,21 @@ class SearchController extends Controller
             $crumbs[] = [$category->name, null];
         }
 
+        $content = $this->landingContent->build($verb, $purpose, $label, $location, $category, $place, $noun);
+
+        $description = $content['total'] > 0
+            ? "Browse {$content['total']} {$noun} {$label} in {$place}".($content['min'] ? ", from {$content['min']}" : '').'. Compare photos, prices and details from owners and brokers on '.config('app.name').'.'
+            : "Browse {$noun} {$label} in {$place}. Compare prices, photos and details from owners and brokers.";
+
         return $this->render($request, $filters, $location, $category, $purpose, [
             'title' => "{$noun} {$label} in {$place}",
-            'description' => "Browse {$noun} {$label} in {$place}. Compare prices, photos and details from owners and brokers.",
+            'description' => $description,
             'canonical' => $base,
             'robots' => $refined ? 'noindex,follow' : null,
-        ], $crumbs, $base);
+        ], $crumbs, $base, ['content' => $content, 'heading' => "{$noun} {$label} in {$place}", 'verb' => $verb, 'place' => $place, 'noun' => $noun, 'label' => $label]);
     }
 
-    private function render(Request $request, array $filters, ?Location $location, ?PropertyCategory $category, ?string $purpose, array $seo, array $crumbs, ?string $baseUrl = null)
+    private function render(Request $request, array $filters, ?Location $location, ?PropertyCategory $category, ?string $purpose, array $seo, array $crumbs, ?string $baseUrl = null, array $extra = [])
     {
         $sort = array_key_exists($request->input('sort'), config('property.sort')) ? $request->input('sort') : 'recommended';
         $results = $this->search->paginate($filters, $sort);
@@ -98,7 +107,21 @@ class SearchController extends Controller
 
         $seo['title'] .= ' | '.config('app.name');
 
-        return view('public.search', [
+        $jsonLd = null;
+        if (isset($extra['content']) && $results->total() > 0 && empty($seo['robots'])) {
+            $graph = array_values(array_filter([
+                Seo::itemList($results->getCollection()->map(fn ($p) => route('property.show', $p->slug))),
+                Seo::faqPage($extra['content']['faqs']),
+            ]));
+            $jsonLd = $graph ? ['@context' => 'https://schema.org', '@graph' => $graph] : null;
+        }
+
+        $viewer = $request->user('web');
+
+        return view('public.search', $extra + [
+            'jsonLd' => $jsonLd,
+            // Map search is a package feature (map_search), granted through the feature engine.
+            'canMap' => $viewer ? app(PermissionService::class)->can($viewer, 'map_search') : false,
             'results' => $results,
             'filters' => $filters,
             'sort' => $sort,

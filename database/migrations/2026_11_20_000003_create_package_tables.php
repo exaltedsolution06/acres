@@ -65,7 +65,7 @@ return new class extends Migration
             $t->foreignId('package_id')->constrained()->restrictOnDelete();
             $t->foreignId('role_id')->constrained()->restrictOnDelete();
             $t->string('status', 20)->default('active'); // active | expired | cancelled
-            $t->timestamp('starts_at');
+            $t->dateTime('starts_at');
             $t->timestamp('ends_at')->nullable();
             $t->timestamp('grace_ends_at')->nullable();
             $t->decimal('price_paid', 10, 2)->default(0);

@@ -1,5 +1,7 @@
 @extends('layouts.app')
-@section('title', 'Plans and pricing')
+@section('title', 'Plans and pricing | '.config('app.name'))
+@section('indexable', '1')
+@push('head')@include('partials.seo', ['seo' => ['title' => 'Plans and pricing | '.config('app.name'), 'description' => 'Compare PropNexa plans for owners, tenants, buyers and brokers. Free to start, with daily limits, contact credits and featured listings you can upgrade any time.', 'canonical' => route('pricing')], 'crumbs' => [['Home', url('/')], ['Pricing', null]]])@endpush
 @section('content')
 @php
     $feat = function ($package, $key) { $v = $package->featureValues->first(fn ($fv) => $fv->feature?->key === $key); return $v; };
@@ -11,7 +13,7 @@
     };
     $lines = [['daily_property_views', 'property views a day'], ['daily_contact_views', 'contact views a day'], ['active_listings', 'active listings'], ['photo_limit', 'photos per listing'], ['video_upload', 'Video upload'], ['lead_management', 'Lead management'], ['broker_crm', 'Broker CRM'], ['featured_listing', 'Featured listings']];
 @endphp
-<h1 class="h4 mb-1">Plans and pricing</h1>
+<h1 class="h2 mb-1">Plans and pricing</h1>
 <p class="text-muted">Prices exclude 18% GST unless stated otherwise at checkout.</p>
 
 @if($viewingAll)<div class="alert alert-info small">Log in to see the plans for your roles. <a href="{{ route('login') }}">Log in</a> or <a href="{{ route('register') }}">register</a>.</div>@endif
@@ -24,14 +26,14 @@
             <div class="card-body">
                 @if($pkg->is_recommended)<span class="badge text-bg-warning mb-2">Recommended</span>@endif
                 <h3 class="h5">{{ $pkg->name }}</h3>
-                <div class="fs-3 fw-semibold">₹{{ number_format($pkg->effectivePrice()) }}@if($pkg->discounted_price)<small class="text-muted text-decoration-line-through fs-6">₹{{ number_format($pkg->price) }}</small>@endif</div>
+                <div class="pn-price-big fs-3">₹{{ number_format($pkg->effectivePrice()) }}@if($pkg->discounted_price)<small class="text-muted text-decoration-line-through fs-6">₹{{ number_format($pkg->price) }}</small>@endif</div>
                 <div class="small text-muted mb-2">for {{ $pkg->validity_days }} days + GST</div>
                 @if($pkg->description)<p class="small">{{ $pkg->description }}</p>@endif
                 <ul class="small ps-3 mb-0">@foreach($lines as [$key, $label])@php $text = $line($pkg, $key, $label); @endphp @if($text)<li>{{ $text }}</li>@endif @endforeach</ul>
             </div>
             <div class="card-footer bg-white border-0 d-flex gap-2">
                 @auth
-                    <a class="btn btn-primary btn-sm" href="{{ route('checkout.show', ['subscription', $pkg->id]) }}">{{ ($current[$role->id] ?? null)?->package_id === $pkg->id ? 'Renew' : 'Buy' }}</a>
+                    <a class="btn {{ $pkg->is_recommended ? 'btn-accent' : 'btn-primary' }} btn-sm px-3" href="{{ route('checkout.show', ['subscription', $pkg->id]) }}">{{ ($current[$role->id] ?? null)?->package_id === $pkg->id ? 'Renew' : 'Buy' }}</a>
                     @if($pkg->trial_days > 0 && ! in_array($pkg->id, $usedTrials))
                         <form method="POST" action="{{ route('trial', $pkg) }}">@csrf<button class="btn btn-outline-secondary btn-sm">Free {{ $pkg->trial_days }}-day trial</button></form>
                     @endif

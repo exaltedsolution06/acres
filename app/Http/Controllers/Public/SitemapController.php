@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
+use App\Models\BlogPost;
 use App\Models\Location;
+use App\Models\Page;
 use App\Models\Property;
 use App\Models\PropertyCategory;
 use Illuminate\Support\Facades\Cache;
@@ -57,6 +59,19 @@ class SitemapController extends Controller
 
         Property::visible()->select('slug', 'updated_at')->orderByDesc('updated_at')->limit(40000)->get()->each(function ($p) use (&$urls) {
             $urls[] = ['loc' => route('property.show', $p->slug), 'lastmod' => $p->updated_at->toAtomString()];
+        });
+
+        // CMS: pages, blog and FAQ
+        $urls[] = ['loc' => route('pricing'), 'lastmod' => null];
+        $urls[] = ['loc' => route('blog.index'), 'lastmod' => null];
+        $urls[] = ['loc' => route('faq.index'), 'lastmod' => null];
+
+        Page::published()->get(['slug', 'updated_at'])->each(function ($p) use (&$urls) {
+            $urls[] = ['loc' => route('pages.show', $p->slug), 'lastmod' => $p->updated_at->toAtomString()];
+        });
+
+        BlogPost::published()->get(['slug', 'updated_at'])->each(function ($p) use (&$urls) {
+            $urls[] = ['loc' => route('blog.show', $p->slug), 'lastmod' => $p->updated_at->toAtomString()];
         });
 
         return $urls;

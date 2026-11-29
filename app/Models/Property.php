@@ -61,6 +61,36 @@ class Property extends Model
                 $p->slug = $p->buildSlug();
             }
         });
+
+        // Every price the listing has advertised, including changes made by admins.
+        static::saved(function (Property $p) {
+            if ($p->list_price === null) {
+                return;
+            }
+
+            // Compare with the last recorded price (wasChanged() is stale after a save that changed nothing).
+            $last = PropertyPriceHistory::where('property_id', $p->id)->orderByDesc('id')->value('price');
+
+            if ($last === null || (int) $last !== (int) $p->list_price) {
+                PropertyPriceHistory::create(['property_id' => $p->id, 'price' => $p->list_price, 'changed_at' => now()]);
+            }
+        });
+    }
+
+    /** Public map position: rounded to about 1 km so the exact pin and address stay private. */
+    public function approxLatitude(): ?float
+    {
+        return $this->latitude !== null && $this->longitude !== null ? round($this->latitude, 2) : null;
+    }
+
+    public function approxLongitude(): ?float
+    {
+        return $this->latitude !== null && $this->longitude !== null ? round($this->longitude, 2) : null;
+    }
+
+    public function priceHistory(): HasMany
+    {
+        return $this->hasMany(PropertyPriceHistory::class)->orderBy('changed_at')->orderBy('id');
     }
 
     public static function newPublicId(): string

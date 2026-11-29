@@ -1,8 +1,11 @@
 @extends('layouts.app')
 @section('title', 'Register')
 @section('content')
-<div class="mx-auto" style="max-width:560px">
-    <h1 class="h4 mb-3">Create your account</h1>
+<div class="pn-auth">
+@include('auth.partials.side', ['headline' => 'Create your free account', 'text' => 'List a property, search for a home or manage leads as a broker. Start free and upgrade later.'])
+<div class="pn-auth-main">
+    <h1 class="h4 mb-1">Create your account</h1>
+    <p class="text-muted mb-3">Free to start. No card needed.</p>
     <ul class="nav nav-tabs mb-3" role="tablist">
         <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#by-mobile" type="button">Mobile & OTP</button></li>
         <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#by-email" type="button">Email & password</button></li>
@@ -32,6 +35,7 @@
             </form>
         </div>
     </div>
-    <p class="text-center mt-3 small">Already registered? <a href="{{ route('login') }}">Log in</a></p>
+    <p class="text-center mt-3 small mb-0">Already registered? <a href="{{ route('login') }}">Log in</a></p>
+</div>
 </div>
 @endsection

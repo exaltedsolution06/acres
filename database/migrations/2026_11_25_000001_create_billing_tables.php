@@ -42,8 +42,8 @@ return new class extends Migration
             $t->string('applies_to', 20)->default('all');    // all | subscription | credit_pack | promotion
             $t->unsignedInteger('usage_limit')->nullable();
             $t->unsignedInteger('per_user_limit')->default(1);
-            $t->dateTime('starts_at');
-			$t->dateTime('ends_at');
+            $t->timestamp('starts_at')->nullable();
+            $t->timestamp('ends_at')->nullable();
             $t->boolean('is_active')->default(true);
             $t->timestamps();
         });
@@ -144,7 +144,7 @@ return new class extends Migration
             $t->foreignId('promotion_package_id')->constrained()->restrictOnDelete();
             $t->foreignId('payment_id')->nullable()->constrained()->nullOnDelete();
             $t->dateTime('starts_at');
-			$t->dateTime('ends_at');
+            $t->dateTime('ends_at');
             $t->boolean('homepage')->default(false);
             $t->string('status', 10)->default('active'); // active | refunded
             $t->timestamps();

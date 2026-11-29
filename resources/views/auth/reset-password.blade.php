@@ -1,7 +1,9 @@
 @extends('layouts.app')
 @section('title', 'Choose a new password')
 @section('content')
-<div class="mx-auto" style="max-width:420px"><div class="card shadow-sm"><div class="card-body p-4">
+<div class="mx-auto" style="max-width:420px">
+@include('auth.partials.logo')
+<div class="card shadow-sm"><div class="card-body p-4">
     <h1 class="h5 mb-3">Choose a new password</h1>
     <form method="POST" action="{{ route('password.update') }}">@csrf
         <input type="hidden" name="token" value="{{ $token }}">

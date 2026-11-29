@@ -20,10 +20,14 @@ class NotificationSettingController extends Controller
     {
         $before = NotificationSetting::pluck('in_app', 'event')->all() + [];
 
+        // Event keys contain dots ("enquiry.received"), so read the arrays directly instead of using dot notation.
+        $inApp = (array) $request->input('in_app', []);
+        $email = (array) $request->input('email', []);
+
         foreach (array_keys(config('engagement.events')) as $event) {
             NotificationSetting::updateOrCreate(['event' => $event], [
-                'in_app' => $request->boolean("in_app.{$event}"),
-                'email' => $request->boolean("email.{$event}"),
+                'in_app' => filter_var($inApp[$event] ?? false, FILTER_VALIDATE_BOOLEAN),
+                'email' => filter_var($email[$event] ?? false, FILTER_VALIDATE_BOOLEAN),
             ]);
         }
 

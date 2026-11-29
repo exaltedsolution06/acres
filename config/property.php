@@ -42,4 +42,7 @@ return [
     'photo_max_kb' => 5120,
     'video_max_kb' => 30720,
     'floor_plan_limit' => 3,
+
+    // Properties a visitor can compare side by side.
+    'compare_max' => 4,
 ];

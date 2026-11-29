@@ -22,7 +22,8 @@ class PrepareUploads extends Command
 
         $htaccess = "# Uploaded files must never execute\n"
             ."<FilesMatch \"\\.(php|phtml|phar|pl|py|cgi|sh)$\">\n  Require all denied\n</FilesMatch>\n"
-            ."Options -ExecCGI\n";
+            ."Options -ExecCGI -Indexes\n"
+            ."<IfModule mod_headers.c>\n  Header set X-Content-Type-Options \"nosniff\"\n</IfModule>\n";
         file_put_contents($root.'/.htaccess', $htaccess);
 
         $this->info("Upload directories ready at {$root}");

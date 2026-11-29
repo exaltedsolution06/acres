@@ -16,5 +16,10 @@ class DatabaseSeeder extends Seeder
             NotificationSettingSeeder::class,
             BillingSeeder::class,
         ]);
+
+        // Starter SEO content. Skipped in automated tests, which create their own pages.
+        if (! app()->environment('testing')) {
+            $this->call(PropNexaContentSeeder::class);
+        }
     }
 }
